@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="VaultIQ.API/VaultIQ.API.csproj" />
+  <Project Path="VaultIQ.Application/VaultIQ.Application.csproj" />
+  <Project Path="VaultIQ.Domain/VaultIQ.Domain.csproj" />
+  <Project Path="VaultIQ.Infrastructure/VaultIQ.Infrastructure.csproj" />
+</Solution>

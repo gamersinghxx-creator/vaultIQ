@@ -1,0 +1,30 @@
+<aside class="w-[220px] bg-zinc-900 text-white h-screen fixed top-0 left-0 flex flex-col border-r border-zinc-800">
+  <div class="p-6">
+    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">VaultIQ</h1>
+  </div>
+  
+  <nav class="flex-1 px-4 space-y-2 mt-4">
+    <a routerLink="/dashboard" routerLinkActive="bg-zinc-800 text-blue-400 border-l-blue-500" [routerLinkActiveOptions]="{exact: true}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-400 hover:bg-zinc-800 hover:text-white transition-all border-l-2 border-transparent">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+      Dashboard
+    </a>
+    <a routerLink="/trends" routerLinkActive="bg-zinc-800 text-blue-400 border-l-blue-500" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-400 hover:bg-zinc-800 hover:text-white transition-all border-l-2 border-transparent">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+      Trend Watch
+    </a>
+    <a routerLink="/roadmap" routerLinkActive="bg-zinc-800 text-blue-400 border-l-blue-500" class="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-400 hover:bg-zinc-800 hover:text-white transition-all border-l-2 border-transparent">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+      Roadmaps
+    </a>
+  </nav>
+
+  <div class="p-4 m-4 bg-zinc-800 rounded-xl flex items-center gap-3 hover:bg-zinc-700 cursor-pointer transition-colors">
+    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
+      JD
+    </div>
+    <div class="flex-1 overflow-hidden">
+      <p class="text-sm font-medium text-white truncate">John Doe</p>
+      <p class="text-xs text-zinc-400 truncate">Free Plan</p>
+    </div>
+  </div>
+</aside>

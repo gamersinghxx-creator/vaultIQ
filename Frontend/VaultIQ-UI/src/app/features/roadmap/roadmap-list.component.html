@@ -1,0 +1,38 @@
+<div class="max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-zinc-900">Execution Roadmaps</h1>
+      <p class="text-zinc-500 mt-1">Track your progress from idea to launch.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    @for (roadmap of roadmaps(); track roadmap.id) {
+      <div class="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+        <!-- Progress bar background -->
+        <div class="absolute bottom-0 left-0 h-1 bg-zinc-100 w-full">
+          <div class="h-1 bg-blue-500 transition-all" [style.width.%]="roadmap.progress"></div>
+        </div>
+
+        <div class="flex justify-between items-start mb-4">
+          <span class="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-semibold rounded-md">Phase: {{ roadmap.currentPhase }}</span>
+          <span class="text-xs text-zinc-400">Updated {{ roadmap.lastUpdated }}</span>
+        </div>
+
+        <h3 class="text-xl font-bold text-zinc-900 mb-6 group-hover:text-blue-600 transition-colors line-clamp-1">{{ roadmap.ideaTitle }}</h3>
+
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Progress</span>
+            <span class="text-sm font-medium text-zinc-800">{{ roadmap.phasesDone }} / {{ roadmap.phasesTotal }} phases complete</span>
+          </div>
+          
+          <a [routerLink]="['/roadmap', roadmap.id]" class="px-5 py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-xl hover:bg-zinc-800 transition-colors flex items-center gap-2">
+            View Tracker
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</div>

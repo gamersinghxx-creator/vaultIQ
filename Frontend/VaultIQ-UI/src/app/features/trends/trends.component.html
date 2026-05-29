@@ -1,0 +1,149 @@
+<div class="max-w-6xl mx-auto space-y-8 pb-12">
+  <!-- Hero Section -->
+  <div class="bg-zinc-900 text-white rounded-3xl p-10 relative overflow-hidden shadow-xl">
+    <div class="absolute right-0 top-0 w-96 h-96 bg-blue-500 rounded-full blur-[100px] opacity-20 -mr-20 -mt-20"></div>
+    <div class="relative z-10 max-w-2xl">
+      <h1 class="text-4xl font-bold mb-4 tracking-tight">What the market is saying right now</h1>
+      <p class="text-zinc-400 text-lg mb-6">VaultIQ continuously scans Google Trends, Reddit, and Twitter to find validated startup opportunities before they become saturated.</p>
+      <div class="inline-flex items-center gap-2 bg-zinc-800 px-4 py-2 rounded-full border border-zinc-700">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-sm font-medium text-zinc-300">Live • Last updated {{ lastUpdated }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Trend Alerts -->
+  <div>
+    <h2 class="text-2xl font-bold text-zinc-800 mb-6 flex items-center gap-2">
+      <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+      My Trend Alerts
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (trend of trends(); track trend.id) {
+        @if (trend.matched) {
+          <div (click)="openModal(trend)" class="bg-blue-50 border border-blue-100 rounded-2xl p-6 cursor-pointer hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">Matches Profile</div>
+            
+            <div class="flex items-center gap-2 mb-3 mt-2">
+              <span class="px-2 py-1 bg-white text-zinc-600 text-xs font-semibold rounded-md border border-blue-100 shadow-sm">{{ trend.source }}</span>
+              <span class="text-xs text-zinc-400">{{ trend.date }}</span>
+            </div>
+            
+            <h3 class="text-xl font-bold text-zinc-800 mb-2 group-hover:text-blue-700 transition-colors">{{ trend.topic }}</h3>
+            
+            <div class="flex items-center gap-2 mt-4 text-emerald-600 font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              +{{ trend.growth }}% Growth
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Top Trending Grid -->
+  <div class="pt-8 border-t border-zinc-200">
+    <h2 class="text-2xl font-bold text-zinc-800 mb-6">Global Top Trends</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      @for (trend of trends(); track trend.id) {
+        <div class="bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-1 bg-zinc-100 text-zinc-600 text-xs font-semibold rounded-md">{{ trend.source }}</span>
+                <span class="text-xs text-zinc-400">{{ trend.region }} • {{ trend.date }}</span>
+              </div>
+              <div class="flex items-center gap-1 text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded-lg text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                +{{ trend.growth }}%
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-zinc-900 mb-2">{{ trend.topic }}</h3>
+            <p class="text-zinc-500 text-sm line-clamp-2 mb-6">{{ trend.desc }}</p>
+          </div>
+          
+          <div class="flex items-center justify-between mt-auto">
+            <button (click)="openModal(trend)" class="text-sm font-medium text-zinc-500 hover:text-zinc-800 transition-colors">Read analysis →</button>
+            <button (click)="generateForTrend(trend)" class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-xl transition-colors">
+              Find Ideas
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Trend Detail Modal -->
+@if (selectedTrend()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-zinc-900/40 backdrop-blur-sm" (click)="closeModal()"></div>
+    <div class="relative bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-zinc-100 flex justify-between items-start bg-zinc-50/50">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2 py-1 bg-white border border-zinc-200 text-zinc-600 text-xs font-semibold rounded-md shadow-sm">{{ selectedTrend().source }}</span>
+            <span class="text-emerald-600 text-sm font-bold flex items-center">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              +{{ selectedTrend().growth }}%
+            </span>
+          </div>
+          <h2 class="text-2xl font-bold text-zinc-900">{{ selectedTrend().topic }}</h2>
+        </div>
+        <button (click)="closeModal()" class="p-2 bg-zinc-100 text-zinc-500 hover:bg-zinc-200 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-8 overflow-y-auto">
+        <div class="space-y-8">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">Why it matters</h3>
+            <p class="text-zinc-700 leading-relaxed">{{ selectedTrend().desc }}</p>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-6">
+            <div class="bg-zinc-50 rounded-2xl p-5 border border-zinc-100">
+              <h3 class="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3">Example Products</h3>
+              <ul class="space-y-2">
+                @for (example of selectedTrend().examples; track example) {
+                  <li class="flex items-center gap-2 text-zinc-700 text-sm font-medium">
+                    <div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                    {{ example }}
+                  </li>
+                }
+              </ul>
+            </div>
+            
+            <div class="bg-zinc-50 rounded-2xl p-5 border border-zinc-100">
+              <h3 class="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3">Est. Longevity</h3>
+              <p class="text-zinc-800 font-medium">{{ selectedTrend().longevity }}</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3">Related Keywords</h3>
+            <div class="flex flex-wrap gap-2">
+              @for (keyword of selectedTrend().keywords; track keyword) {
+                <span class="px-3 py-1.5 bg-blue-50 text-blue-700 text-sm font-medium rounded-lg">{{ keyword }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-6 border-t border-zinc-100 bg-zinc-50 flex justify-end gap-3">
+        <button (click)="closeModal()" class="px-6 py-2.5 bg-white border border-zinc-200 text-zinc-700 font-medium rounded-xl hover:bg-zinc-50 transition-colors">Close</button>
+        <button (click)="generateForTrend(selectedTrend())" class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors flex items-center gap-2 shadow-sm">
+          Generate Ideas for Trend
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </button>
+      </div>
+      
+    </div>
+  </div>
+}

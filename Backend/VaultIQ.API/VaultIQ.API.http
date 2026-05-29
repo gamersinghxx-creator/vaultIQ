@@ -1,0 +1,6 @@
+@VaultIQ.API_HostAddress = http://localhost:5119
+
+GET {{VaultIQ.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

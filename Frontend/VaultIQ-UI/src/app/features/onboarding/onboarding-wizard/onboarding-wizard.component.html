@@ -1,0 +1,54 @@
+<div class="min-h-screen bg-slate-900 text-slate-100 flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-indigo-500 selection:text-white">
+  
+  <!-- Container -->
+  <div class="w-full max-w-3xl">
+    
+    <!-- Header & Progress -->
+    <div class="mb-8" *ngIf="currentStep < 5">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">VaultIQ</h2>
+        <span class="text-sm font-medium text-slate-400">Step {{ currentStep }} of 5</span>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-2.5">
+        <div class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-2.5 rounded-full transition-all duration-500 ease-out" 
+             [style.width.%]="progressPercentage"></div>
+      </div>
+    </div>
+
+    <!-- Wizard Steps -->
+    <div class="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-3xl p-8 sm:p-12 shadow-2xl">
+      @if (currentStep === 1) {
+        <app-welcome-step></app-welcome-step>
+      }
+      @else if (currentStep === 2) {
+        <app-interests-step></app-interests-step>
+      }
+      @else if (currentStep === 3) {
+        <app-skills-step></app-skills-step>
+      }
+      @else if (currentStep === 4) {
+        <app-budget-step></app-budget-step>
+      }
+      @else if (currentStep === 5) {
+        <app-review-step></app-review-step>
+      }
+    </div>
+
+    <!-- Footer / Navigation -->
+    <div class="mt-8 flex justify-between" *ngIf="currentStep < 5">
+      <button 
+        (click)="stateService.prevStep()" 
+        [class.invisible]="currentStep === 1"
+        class="px-6 py-3 rounded-xl font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 hover:text-white transition-colors duration-200">
+        &larr; Back
+      </button>
+      
+      <button 
+        (click)="stateService.nextStep()"
+        class="px-8 py-3 rounded-xl font-medium text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:-translate-y-0.5">
+        Next Step &rarr;
+      </button>
+    </div>
+
+  </div>
+</div>

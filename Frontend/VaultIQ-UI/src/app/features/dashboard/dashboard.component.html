@@ -1,0 +1,184 @@
+<!-- Loading Overlay -->
+@if (loading()) {
+  <div class="fixed inset-0 bg-white/60 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
+    <div class="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+    <h3 class="mt-6 text-xl font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent animate-pulse">VaultIQ is scanning the market...</h3>
+    <p class="text-zinc-500 mt-2">Generating personalized ideas based on your profile</p>
+  </div>
+}
+
+<div class="max-w-6xl mx-auto space-y-8">
+  <!-- Metric Cards Row -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col justify-between">
+      <p class="text-sm text-zinc-500 font-medium">Ideas Generated</p>
+      <h3 class="text-3xl font-bold text-zinc-800 mt-2">{{ totalIdeas() }}</h3>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col justify-between">
+      <p class="text-sm text-zinc-500 font-medium">Saved to Vault</p>
+      <h3 class="text-3xl font-bold text-zinc-800 mt-2">0</h3> <!-- Placeholder -->
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col justify-between">
+      <p class="text-sm text-zinc-500 font-medium">Top Opportunity Score</p>
+      <h3 class="text-3xl font-bold text-emerald-500 mt-2">{{ highestScore() }}<span class="text-lg text-zinc-400">/100</span></h3>
+    </div>
+    <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col justify-between bg-gradient-to-br from-blue-50 to-indigo-50">
+      <p class="text-sm text-blue-600 font-medium">Active Trend Signals</p>
+      <h3 class="text-3xl font-bold text-blue-700 mt-2">3</h3>
+    </div>
+  </div>
+
+  <!-- Quick Generate Panel -->
+  <div class="bg-white p-8 rounded-2xl border border-zinc-200 shadow-sm">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-zinc-800">Generate New Ideas</h2>
+        <p class="text-sm text-zinc-500 mt-1">Based on your interests in AI, SaaS, and Web Dev.</p>
+        <a routerLink="/onboarding" class="text-xs text-blue-500 hover:underline mt-2 inline-block">Edit profile & constraints →</a>
+      </div>
+      <button (click)="generateNew()" class="px-8 py-3 bg-zinc-900 text-white rounded-xl font-medium hover:bg-zinc-800 hover:shadow-lg transition-all flex items-center gap-2">
+        Generate Ideas
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  @if (ideas().length === 0 && !loading()) {
+    <!-- Empty State -->
+    <div class="py-20 flex flex-col items-center justify-center text-center">
+      <div class="w-32 h-32 bg-zinc-100 rounded-full flex items-center justify-center mb-6">
+        <svg class="w-12 h-12 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+      </div>
+      <h2 class="text-2xl font-bold text-zinc-800">Your Vault is Empty</h2>
+      <p class="text-zinc-500 mt-2 max-w-md">Hit the Generate button above to let VaultIQ analyze the market and brainstorm your next big startup idea.</p>
+    </div>
+  } @else {
+    <!-- Top Ideas Grid -->
+    <div>
+      <div class="flex items-center gap-4 border-b border-zinc-200 mb-6">
+        <button class="px-4 py-2 border-b-2 border-zinc-900 text-zinc-900 font-medium">Top Matches</button>
+        <button class="px-4 py-2 border-b-2 border-transparent text-zinc-500 hover:text-zinc-700 font-medium transition-colors">Trending</button>
+        <button class="px-4 py-2 border-b-2 border-transparent text-zinc-500 hover:text-zinc-700 font-medium transition-colors">Low Competition</button>
+      </div>
+
+      <cdk-virtual-scroll-viewport itemSize="250" class="h-[600px] w-full min-h-[400px]">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-2">
+          @if (bestMatch()) {
+            <!-- Best Match Card (Gold Border) -->
+            <a [routerLink]="['/ideas', bestMatch()!.id]" class="block group bg-white rounded-2xl border-2 border-amber-400 shadow-md hover:shadow-xl transition-all overflow-hidden relative">
+              <div class="absolute top-0 right-0 bg-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-bl-lg">BEST MATCH</div>
+              <div class="p-6">
+                <span class="inline-block px-3 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full mb-4">{{ bestMatch()!.category }}</span>
+                <div class="flex justify-between items-start mb-2">
+                  <h3 class="text-lg font-bold text-zinc-800 group-hover:text-blue-600 transition-colors line-clamp-1">{{ bestMatch()!.title }}</h3>
+                  <div class="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold shrink-0">
+                    {{ Math.round(bestMatch()!.opportunityScore) }}
+                  </div>
+                </div>
+                <p class="text-sm text-zinc-500 line-clamp-2 mb-6">{{ bestMatch()!.shortDescription }}</p>
+                
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2 py-1 bg-zinc-100 text-zinc-600 text-xs rounded-md">Demand: {{ bestMatch()!.marketDemandScore }}/10</span>
+                  <span class="px-2 py-1 bg-zinc-100 text-zinc-600 text-xs rounded-md">Trend: {{ bestMatch()!.trendScore }}/10</span>
+                </div>
+              </div>
+            </a>
+          }
+          
+          <ng-container *cdkVirtualFor="let idea of otherIdeas()">
+            <!-- Standard Idea Card -->
+            <a [routerLink]="['/ideas', idea.id]" class="block group bg-white rounded-2xl border border-zinc-200 hover:border-zinc-300 shadow-sm hover:shadow-lg transition-all p-6">
+              <span class="inline-block px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-semibold rounded-full mb-4">{{ idea.category }}</span>
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="text-lg font-bold text-zinc-800 group-hover:text-blue-600 transition-colors line-clamp-1">{{ idea.title }}</h3>
+                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 text-blue-700 font-bold shrink-0 text-sm">
+                  {{ Math.round(idea.opportunityScore) }}
+                </div>
+              </div>
+              <p class="text-sm text-zinc-500 line-clamp-2 mb-6">{{ idea.shortDescription }}</p>
+              
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2 py-1 bg-zinc-50 text-zinc-500 border border-zinc-100 text-xs rounded-md">Cost: {{ idea.startupCostMin | currency:'INR' }}</span>
+                <span class="px-2 py-1 bg-zinc-50 text-zinc-500 border border-zinc-100 text-xs rounded-md">Difficulty: {{ idea.difficultyLevel }}/10</span>
+              </div>
+            </a>
+          </ng-container>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </div>
+  }
+
+  <!-- Split Row -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+    <div class="md:col-span-2 bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-bold text-zinc-800">MVP Roadmap: Top Idea</h3>
+        <a routerLink="/roadmap" class="text-sm text-blue-500 hover:underline">View All →</a>
+      </div>
+      <!-- Mock Roadmap Timeline -->
+      <div class="relative border-l-2 border-zinc-100 ml-3 space-y-6">
+        <div class="relative pl-6">
+          <div class="absolute w-4 h-4 bg-emerald-500 rounded-full border-4 border-white -left-[9px] top-1"></div>
+          <p class="text-xs font-bold text-emerald-500 mb-1">PHASE 1: DONE</p>
+          <h4 class="font-bold text-zinc-800">Market Validation</h4>
+          <p class="text-sm text-zinc-500 mt-1">Interviews and landing page smoke test.</p>
+        </div>
+        <div class="relative pl-6">
+          <div class="absolute w-4 h-4 bg-blue-500 rounded-full border-4 border-white -left-[9px] top-1 animate-pulse"></div>
+          <p class="text-xs font-bold text-blue-500 mb-1">PHASE 2: IN PROGRESS</p>
+          <h4 class="font-bold text-zinc-800">Build MVP (Week 2-4)</h4>
+          <p class="text-sm text-zinc-500 mt-1">Develop core features using Angular and .NET API.</p>
+        </div>
+        <div class="relative pl-6">
+          <div class="absolute w-4 h-4 bg-zinc-200 rounded-full border-4 border-white -left-[9px] top-1"></div>
+          <p class="text-xs font-bold text-zinc-400 mb-1">PHASE 3: NEXT</p>
+          <h4 class="font-bold text-zinc-400">Launch & Iterate</h4>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm">
+      <h3 class="text-lg font-bold text-zinc-800 mb-6">Top Trend Signals</h3>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-medium text-sm text-zinc-800">Micro-SaaS AI</p>
+            <p class="text-xs text-zinc-500">Google Trends</p>
+          </div>
+          <div class="text-emerald-500 text-sm font-bold flex items-center">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+            124%
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-medium text-sm text-zinc-800">Indie Dev Tools</p>
+            <p class="text-xs text-zinc-500">Reddit /r/SaaS</p>
+          </div>
+          <div class="text-emerald-500 text-sm font-bold flex items-center">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+            86%
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-medium text-sm text-zinc-800">No-Code Automations</p>
+            <p class="text-xs text-zinc-500">Twitter X</p>
+          </div>
+          <div class="text-emerald-500 text-sm font-bold flex items-center">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+            42%
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 pt-6 border-t border-zinc-100">
+        <h4 class="text-xs font-bold text-zinc-400 uppercase mb-3">Your Profile Summary</h4>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded">Angular</span>
+          <span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded">.NET Core</span>
+          <span class="px-2 py-1 bg-purple-50 text-purple-700 text-xs rounded">SaaS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,202 @@
+<div class="max-w-6xl mx-auto pb-20">
+  
+  <!-- Header -->
+  <div class="text-center max-w-3xl mx-auto mb-16">
+    <h1 class="text-4xl md:text-5xl font-bold text-zinc-900 mb-6 tracking-tight">Invest in your next big idea</h1>
+    <p class="text-xl text-zinc-500 mb-10">Stop guessing. Use AI and real market data to find, validate, and execute startups with a high probability of success.</p>
+    
+    <!-- Annual Toggle -->
+    <div class="flex items-center justify-center gap-4">
+      <span class="text-sm font-medium" [class.text-zinc-500]="isAnnual()" [class.text-zinc-900]="!isAnnual()">Monthly</span>
+      <button (click)="toggleBilling()" class="relative w-14 h-7 rounded-full transition-colors {{ isAnnual() ? 'bg-blue-600' : 'bg-zinc-300' }}">
+        <div class="absolute top-1 left-1 bg-white w-5 h-5 rounded-full shadow-sm transition-transform" [class.translate-x-7]="isAnnual()"></div>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-medium" [class.text-zinc-500]="!isAnnual()" [class.text-zinc-900]="isAnnual()">Annually</span>
+        <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider rounded-full">Save 20%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+    
+    <!-- FREE PLAN -->
+    <div class="bg-white rounded-3xl p-8 border border-zinc-200 shadow-sm hover:shadow-lg transition-all relative mt-4">
+      <h3 class="text-xl font-bold text-zinc-900 mb-2">Free</h3>
+      <div class="flex items-baseline gap-1 mb-6">
+        <span class="text-4xl font-extrabold text-zinc-900">₹0</span>
+      </div>
+      <p class="text-sm text-zinc-500 mb-8 h-10">Test the waters and explore basic startup ideas.</p>
+      
+      <button class="w-full py-3 px-4 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900 rounded-xl font-bold transition-colors mb-8">
+        Get started free
+      </button>
+      
+      <ul class="space-y-4 text-sm text-zinc-600">
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span><strong>5 ideas</strong> / month</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Basic opportunity score (3 dimensions)</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Save up to 3 ideas to Vault</span>
+        </li>
+        <li class="flex items-start gap-3 opacity-40">
+          <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <span>No live trend signals</span>
+        </li>
+        <li class="flex items-start gap-3 opacity-40">
+          <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <span>No roadmap generation</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- PRO PLAN -->
+    <div class="bg-zinc-900 rounded-3xl p-8 border-2 border-amber-400 shadow-2xl relative scale-105 z-10 overflow-hidden transform transition-all hover:scale-[1.07]">
+      <div class="absolute top-0 right-0 bg-amber-400 text-amber-950 text-xs font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">Most Popular</div>
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-blue-500/20 blur-3xl rounded-full"></div>
+      
+      <h3 class="text-xl font-bold text-white mb-2 relative">Pro</h3>
+      <div class="flex items-baseline gap-1 mb-6 relative">
+        <span class="text-4xl font-extrabold text-white">₹{{ currentProPrice() }}</span>
+        <span class="text-zinc-400">/mo</span>
+      </div>
+      <p class="text-sm text-zinc-400 mb-8 h-10 relative">For serious builders ready to execute on validated trends.</p>
+      
+      <button (click)="openUpgradeModal()" class="w-full py-3 px-4 bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 hover:from-amber-300 hover:to-amber-400 rounded-xl font-bold transition-all shadow-lg shadow-amber-500/20 mb-8 relative flex justify-center items-center gap-2">
+        Start Pro
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </button>
+      
+      <ul class="space-y-4 text-sm text-zinc-300 relative">
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span class="text-white font-bold">Unlimited ideas</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Full 6-dimension scoring + real trend anchoring</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Unlimited saved ideas</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span class="text-white font-bold">Live trend signals</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>MVP roadmap generator</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Idea refinement + version history</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Tech stack AI recommendations</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- AGENCY PLAN -->
+    <div class="bg-white rounded-3xl p-8 border border-zinc-200 shadow-sm hover:shadow-lg transition-all relative mt-4">
+      <h3 class="text-xl font-bold text-zinc-900 mb-2">Agency</h3>
+      <div class="flex items-baseline gap-1 mb-6">
+        <span class="text-4xl font-extrabold text-zinc-900">₹{{ currentAgencyPrice() }}</span>
+        <span class="text-zinc-500">/mo</span>
+      </div>
+      <p class="text-sm text-zinc-500 mb-8 h-10">For agencies generating startup concepts for clients.</p>
+      
+      <button class="w-full py-3 px-4 bg-white border-2 border-zinc-200 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 rounded-xl font-bold transition-colors mb-8">
+        Contact sales
+      </button>
+      
+      <ul class="space-y-4 text-sm text-zinc-600">
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span class="font-bold text-zinc-900">Everything in Pro</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Team workspace (up to 10 seats)</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Client-ready PDF export</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Priority AI generation queue</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>API access for custom embedding</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Dedicated success manager</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Upgrade Modal -->
+  @if (showUpgradeModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm" (click)="closeUpgradeModal()"></div>
+      <div class="relative bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col transform transition-all scale-100 opacity-100">
+        
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-400 to-amber-500"></div>
+        
+        <div class="p-8 text-center">
+          <div class="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          
+          <h2 class="text-2xl font-bold text-zinc-900 mb-2">Upgrade to VaultIQ Pro</h2>
+          <p class="text-zinc-500 mb-8">You've reached the limit of your Free plan. Upgrade now to generate unlimited startup ideas and access live trend signals.</p>
+          
+          <div class="bg-zinc-50 rounded-2xl p-6 text-left mb-8 border border-zinc-100">
+            <h4 class="text-sm font-bold text-zinc-900 uppercase tracking-wider mb-4">What you get:</h4>
+            <ul class="space-y-3">
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span class="text-sm text-zinc-700"><strong>Unlimited</strong> idea generation</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span class="text-sm text-zinc-700"><strong>Live trend signals</strong> & real-time data</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span class="text-sm text-zinc-700"><strong>MVP roadmaps</strong> and AI refinement</span>
+              </li>
+            </ul>
+          </div>
+          
+          <div class="flex items-center justify-between mb-6 px-2">
+            <span class="text-zinc-600 font-medium">Billed {{ isAnnual() ? 'Annually' : 'Monthly' }}</span>
+            <span class="text-2xl font-bold text-zinc-900">₹{{ currentProPrice() }}<span class="text-sm text-zinc-500 font-normal">/mo</span></span>
+          </div>
+
+          <button (click)="checkout()" class="w-full py-3.5 px-4 bg-[#635BFF] hover:bg-[#5249ea] text-white rounded-xl font-bold transition-all shadow-lg flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.97 22.02A10 10 0 101.95 12a10 10 0 0010.02 10.02zm0-18.42A8.42 8.42 0 113.55 12a8.42 8.42 0 018.42-8.42z"/><path d="M12.98 16.54h-1.92v-2.88H8.16v-1.93h2.9v-1.9c0-1.63.85-2.54 2.82-2.54h1.92v1.94h-1.32c-.8 0-.96.3-.96 1.05v1.45h2.24l-.32 1.93h-1.92v2.88z"/></svg>
+            Pay with Stripe
+          </button>
+          
+          <button (click)="closeUpgradeModal()" class="mt-4 text-sm text-zinc-400 hover:text-zinc-600 font-medium">
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

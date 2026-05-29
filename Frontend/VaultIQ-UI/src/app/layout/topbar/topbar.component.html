@@ -1,0 +1,18 @@
+<header class="h-16 bg-white/80 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-40 flex items-center justify-between px-8">
+  <div>
+    <h2 class="text-xl font-bold text-zinc-800">{{ greeting() }}, John</h2>
+    <p class="text-xs text-zinc-500">Let's build something amazing today.</p>
+  </div>
+  
+  <div class="flex items-center gap-6">
+    <div class="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-sm font-medium border border-emerald-100 shadow-sm cursor-pointer hover:bg-emerald-100 transition-colors">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      3 new signals in your space
+    </div>
+    
+    <button class="relative p-2 text-zinc-400 hover:text-zinc-600 transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+      <span class="absolute top-1 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+    </button>
+  </div>
+</header>
