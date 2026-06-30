@@ -127,12 +127,22 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// Configure Rate Limiting
+// Configure Rate Limiting (Task 5: brute-force / credential-stuffing protection)
 builder.Services.AddRateLimiter(options =>
 {
+    // Task 5: Tightened from 500 to 5 attempts per 15 minutes per IP
     options.AddFixedWindowLimiter("LoginLimiter", opt =>
     {
-        opt.PermitLimit = 500;
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromMinutes(15);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0;
+    });
+
+    // Task 5: Rate limit registration to prevent mass account creation
+    options.AddFixedWindowLimiter("RegisterLimiter", opt =>
+    {
+        opt.PermitLimit = 5;
         opt.Window = TimeSpan.FromMinutes(15);
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         opt.QueueLimit = 0;
@@ -178,7 +188,7 @@ builder.Services.AddRateLimiter(options =>
             context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
         }
 
-        await context.HttpContext.Response.WriteAsJsonAsync(new { Message = "Rate limit exceeded. Please wait before generating again." }, token);
+        await context.HttpContext.Response.WriteAsJsonAsync(new { Message = "Rate limit exceeded. Please wait before trying again." }, token);
     };
 });
 

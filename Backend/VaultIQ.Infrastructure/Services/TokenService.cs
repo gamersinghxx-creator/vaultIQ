@@ -52,6 +52,14 @@ public class TokenService : ITokenService
         return Convert.ToBase64String(randomNumber);
     }
 
+    public string GenerateCsrfToken()
+    {
+        var randomNumber = new byte[32];
+        using var rng = RandomNumberGenerator.Create();
+        rng.GetBytes(randomNumber);
+        return Convert.ToBase64String(randomNumber);
+    }
+
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
     {
         var tokenValidationParameters = new TokenValidationParameters

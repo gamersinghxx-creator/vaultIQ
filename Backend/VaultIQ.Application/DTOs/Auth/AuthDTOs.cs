@@ -23,7 +23,7 @@ public class LoginRequest
 public class AuthResponse
 {
     public string AccessToken { get; set; } = string.Empty;
-    public string RefreshToken { get; set; } = string.Empty; // For the cookie, but returning it here is optional. We won't return it in JSON to be safe, only cookie.
+    public string CsrfToken { get; set; } = string.Empty;
 }
 
 public class VerifyEmailRequest

@@ -18,6 +18,16 @@ public class User
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiry { get; set; }
 
+    // Refresh token rotation: incremented on each rotation. Stale version = theft.
+    public int RefreshTokenVersion { get; set; }
+
+    // Progressive lockout (Task 5)
+    public int FailedLoginCount { get; set; }
+    public DateTime? LockoutUntil { get; set; }
+
+    // Hash algorithm identifier for future upgrade path (Task 6 — not yet active)
+    public string HashAlgorithm { get; set; } = "bcrypt";
+
     public UserProfile? Profile { get; set; }
     public ICollection<UserSkill> Skills { get; set; } = new List<UserSkill>();
     public ICollection<UserInterest> Interests { get; set; } = new List<UserInterest>();
