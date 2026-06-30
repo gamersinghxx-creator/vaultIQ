@@ -61,10 +61,27 @@ public class OpenAIService : IOpenAIService
     {
         _logger.LogInformation("Using OpenAI/Groq Fallback for Roadmap.");
         var prompt = $"Create a 4-phase MVP development roadmap for this idea: {idea.Title} - {idea.ShortDescription}. Format strictly as a JSON object with a 'phases' array. Each phase must have phaseNumber, title, description, estimatedWeeks.";
-        var jsonResponse = await MakeChatCompletionRequestAsync(prompt, true);
         
-        var result = JsonSerializer.Deserialize<RoadmapResult>(jsonResponse, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        return result ?? new RoadmapResult();
+        // Task 7: Retry-then-fail with validation
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            try
+            {
+                var jsonResponse = await MakeChatCompletionRequestAsync(prompt, true);
+                var result = JsonSerializer.Deserialize<RoadmapResult>(jsonResponse, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                
+                if (result != null && result.Phases.Count > 0)
+                    return result;
+                
+                _logger.LogWarning("Roadmap generation attempt {Attempt} returned empty/null result. Retrying...", attempt + 1);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Roadmap generation attempt {Attempt} failed. Retrying...", attempt + 1);
+            }
+        }
+        
+        throw new InvalidOperationException("Failed to generate a valid roadmap after 2 attempts. The AI service returned malformed or empty data.");
     }
 
     public async Task<string> RefineIdeaFallbackAsync(GeneratedIdea idea, string userFeedback, User user)

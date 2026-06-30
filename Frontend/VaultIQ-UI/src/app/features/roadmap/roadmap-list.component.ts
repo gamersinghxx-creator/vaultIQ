@@ -1,17 +1,53 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { IdeaService } from '../../core/services/idea.service';
 
 @Component({
   selector: 'app-roadmap-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [CommonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './roadmap-list.component.html'
 })
-export class RoadmapListComponent {
-  roadmaps = signal([
-    { id: 'rm-1', ideaTitle: 'Micro-SaaS Content Repurposer for Agencies', progress: 35, currentPhase: 'Build MVP', phasesDone: 1, phasesTotal: 4, lastUpdated: '2 hours ago' },
-    { id: 'rm-2', ideaTitle: 'AI Legal Contract Reviewer', progress: 0, currentPhase: 'Validation', phasesDone: 0, phasesTotal: 4, lastUpdated: '3 days ago' },
-    { id: 'rm-3', ideaTitle: 'Developer Boilerplate for Stripe', progress: 100, currentPhase: 'Grow', phasesDone: 4, phasesTotal: 4, lastUpdated: '1 month ago' }
-  ]);
+export class RoadmapListComponent implements OnInit {
+  private ideaService = inject(IdeaService);
+
+  roadmaps = signal<any[]>([]);
+  loading = signal<boolean>(true);
+  error = signal<string | null>(null);
+
+  ngOnInit() {
+    this.loadRoadmaps();
+  }
+
+  loadRoadmaps() {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.ideaService.getUserRoadmaps().subscribe({
+      next: (res) => {
+        this.roadmaps.set(res);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Failed to load roadmaps. Please try again.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  formatLastUpdated(dateStr: string): string {
+    if (!dateStr) return 'Recently';
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 60) return `${diffMins} minutes ago`;
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    return `${diffDays} days ago`;
+  }
 }

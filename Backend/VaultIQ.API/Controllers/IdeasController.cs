@@ -8,8 +8,11 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using VaultIQ.Application.DTOs.Idea;
+using VaultIQ.Application.DTOs.Roadmap;
+using VaultIQ.Application.DTOs.AI;
 using VaultIQ.Application.Interfaces;
 using VaultIQ.Domain.Entities;
+using VaultIQ.Domain.Enums;
 using VaultIQ.Infrastructure.Data;
 
 namespace VaultIQ.API.Controllers;
@@ -227,17 +230,267 @@ public class IdeasController : ControllerBase
         return Ok(new { Message = "Idea refined successfully.", Idea = idea });
     }
 
-    [HttpGet("{id}/roadmap")]
-    public async Task<IActionResult> GetRoadmap(Guid id)
+    private async Task<(User? User, GeneratedIdea? Idea, Roadmap? Roadmap)> ValidateOwnershipAsync(Guid ideaId)
+    {
+        var user = await GetCurrentUserAsync();
+        if (user == null) return (null, null, null);
+
+        var idea = await _context.GeneratedIdeas.FirstOrDefaultAsync(i => i.Id == ideaId && i.UserId == user.Id);
+        if (idea == null) return (user, null, null);
+
+        var roadmap = await _context.Roadmaps
+            .Include(r => r.Phases)
+            .FirstOrDefaultAsync(r => r.IdeaId == ideaId && r.UserId == user.Id);
+
+        return (user, idea, roadmap);
+    }
+
+    [HttpGet("/api/roadmaps")]
+    public async Task<IActionResult> GetUserRoadmaps()
     {
         var user = await GetCurrentUserAsync();
         if (user == null) return Unauthorized();
 
-        var idea = await _context.GeneratedIdeas.FirstOrDefaultAsync(i => i.Id == id && i.UserId == user.Id);
-        if (idea == null) return NotFound();
+        var roadmaps = await _context.Roadmaps
+            .Include(r => r.Idea)
+            .Include(r => r.Phases)
+            .Where(r => r.UserId == user.Id)
+            .OrderByDescending(r => r.GeneratedAt)
+            .ToListAsync();
 
-        var roadmap = await _claudeService.GenerateRoadmapAsync(idea, user);
-        return Ok(roadmap);
+        var response = roadmaps.Select(r => {
+            var phasesTotal = r.Phases.Count;
+            var phasesDone = r.Phases.Count(p => p.IsCompleted || p.Status == RoadmapStatus.Done);
+            var currentPhaseEntity = r.Phases
+                .OrderBy(p => p.PhaseNumber)
+                .FirstOrDefault(p => !p.IsCompleted && p.Status != RoadmapStatus.Done);
+            var currentPhase = currentPhaseEntity?.Title ?? (phasesTotal > 0 ? "Completed" : "Not Started");
+            var progress = phasesTotal > 0 ? (phasesDone * 100) / phasesTotal : 0;
+
+            return new RoadmapListItemResponse
+            {
+                IdeaId = r.IdeaId,
+                IdeaTitle = r.Idea.Title,
+                Progress = progress,
+                CurrentPhase = currentPhase,
+                PhasesDone = phasesDone,
+                PhasesTotal = phasesTotal,
+                GeneratedAt = r.GeneratedAt
+            };
+        });
+
+        return Ok(response);
+    }
+
+    [HttpGet("{id}/roadmap")]
+    public async Task<IActionResult> GetRoadmap(Guid id)
+    {
+        var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
+        if (user == null) return Unauthorized();
+        if (idea == null) return NotFound(new { Message = "Idea not found." });
+
+        if (roadmap == null)
+            return NotFound(new { Message = "No roadmap generated for this idea yet." });
+
+        return Ok(new RoadmapResponse
+        {
+            RoadmapId = roadmap.Id,
+            IdeaId = roadmap.IdeaId,
+            IdeaTitle = idea.Title,
+            IdeaDescription = idea.ShortDescription,
+            TechStackJson = idea.TechStackJson,
+            RevenueModel = idea.RevenueModel,
+            GeneratedAt = roadmap.GeneratedAt,
+            Phases = roadmap.Phases.OrderBy(p => p.PhaseNumber).Select(p => new RoadmapPhaseResponse
+            {
+                Id = p.Id,
+                PhaseNumber = p.PhaseNumber,
+                Title = p.Title,
+                Description = p.Description,
+                EstimatedWeeks = p.EstimatedWeeks,
+                Status = p.Status.ToString(),
+                IsCompleted = p.IsCompleted,
+                Notes = p.Notes
+            }).ToList()
+        });
+    }
+
+    [HttpPost("{id}/roadmap/generate")]
+    public async Task<IActionResult> GenerateRoadmap(Guid id)
+    {
+        var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
+        if (user == null) return Unauthorized();
+        if (idea == null) return NotFound(new { Message = "Idea not found." });
+
+        // If roadmap already exists, clear existing phases and chat messages first
+        if (roadmap != null)
+        {
+            _context.RoadmapPhases.RemoveRange(roadmap.Phases);
+            var chats = await _context.RoadmapChatMessages.Where(c => c.RoadmapId == roadmap.Id).ToListAsync();
+            _context.RoadmapChatMessages.RemoveRange(chats);
+            _context.Roadmaps.Remove(roadmap);
+            await _context.SaveChangesAsync();
+        }
+
+        RoadmapResult generatedResult;
+        try
+        {
+            generatedResult = await _claudeService.GenerateRoadmapAsync(idea, user);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { Message = "Failed to generate roadmap via AI: " + ex.Message });
+        }
+
+        var newRoadmap = new Roadmap
+        {
+            IdeaId = idea.Id,
+            UserId = user.Id,
+            GeneratedAt = DateTime.UtcNow
+        };
+
+        _context.Roadmaps.Add(newRoadmap);
+        await _context.SaveChangesAsync(); // Generates Roadmap.Id
+
+        var phases = generatedResult.Phases.Select(p => new RoadmapPhase
+        {
+            RoadmapId = newRoadmap.Id,
+            PhaseNumber = p.PhaseNumber,
+            Title = p.Title,
+            Description = p.Description,
+            EstimatedWeeks = p.EstimatedWeeks,
+            Status = p.PhaseNumber == 1 ? RoadmapStatus.InProgress : RoadmapStatus.NotStarted,
+            IsCompleted = false,
+            Notes = string.Empty
+        }).ToList();
+
+        _context.RoadmapPhases.AddRange(phases);
+        await _context.SaveChangesAsync();
+
+        return Ok(new RoadmapResponse
+        {
+            RoadmapId = newRoadmap.Id,
+            IdeaId = newRoadmap.IdeaId,
+            IdeaTitle = idea.Title,
+            IdeaDescription = idea.ShortDescription,
+            TechStackJson = idea.TechStackJson,
+            RevenueModel = idea.RevenueModel,
+            GeneratedAt = newRoadmap.GeneratedAt,
+            Phases = phases.OrderBy(p => p.PhaseNumber).Select(p => new RoadmapPhaseResponse
+            {
+                Id = p.Id,
+                PhaseNumber = p.PhaseNumber,
+                Title = p.Title,
+                Description = p.Description,
+                EstimatedWeeks = p.EstimatedWeeks,
+                Status = p.Status.ToString(),
+                IsCompleted = p.IsCompleted,
+                Notes = p.Notes
+            }).ToList()
+        });
+    }
+
+    [HttpPatch("{id}/roadmap/phases/{phaseId}")]
+    public async Task<IActionResult> UpdateRoadmapPhase(Guid id, int phaseId, [FromBody] UpdatePhaseRequest request)
+    {
+        var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
+        if (user == null) return Unauthorized();
+        if (idea == null) return NotFound(new { Message = "Idea not found." });
+        if (roadmap == null) return NotFound(new { Message = "Roadmap not found." });
+
+        var phase = roadmap.Phases.FirstOrDefault(p => p.Id == phaseId);
+        if (phase == null) return NotFound(new { Message = "Phase not found." });
+
+        if (request.IsCompleted.HasValue)
+        {
+            phase.IsCompleted = request.IsCompleted.Value;
+            phase.Status = phase.IsCompleted ? RoadmapStatus.Done : RoadmapStatus.InProgress;
+            if (phase.IsCompleted)
+            {
+                phase.CompletedAt = DateTime.UtcNow;
+            }
+            else
+            {
+                phase.CompletedAt = null;
+            }
+        }
+
+        if (request.Status != null && Enum.TryParse<RoadmapStatus>(request.Status, true, out var parsedStatus))
+        {
+            phase.Status = parsedStatus;
+            phase.IsCompleted = parsedStatus == RoadmapStatus.Done;
+            if (phase.IsCompleted) phase.CompletedAt = DateTime.UtcNow;
+            else phase.CompletedAt = null;
+        }
+
+        if (request.Notes != null)
+        {
+            phase.Notes = request.Notes;
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(new { Message = "Phase updated successfully." });
+    }
+
+    [HttpGet("{id}/roadmap/chat")]
+    public async Task<IActionResult> GetRoadmapChatHistory(Guid id)
+    {
+        var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
+        if (user == null) return Unauthorized();
+        if (idea == null) return NotFound(new { Message = "Idea not found." });
+        if (roadmap == null) return NotFound(new { Message = "Roadmap not found." });
+
+        var messages = await _context.RoadmapChatMessages
+            .Where(m => m.RoadmapId == roadmap.Id)
+            .OrderBy(m => m.CreatedAt)
+            .Select(m => new RoadmapChatMessageResponse
+            {
+                Role = m.Role,
+                Content = m.Content,
+                CreatedAt = m.CreatedAt
+            })
+            .ToListAsync();
+
+        return Ok(messages);
+    }
+
+    [HttpPost("{id}/roadmap/chat")]
+    public async Task<IActionResult> SendRoadmapChatMessage(Guid id, [FromBody] SendChatRequest request)
+    {
+        var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
+        if (user == null) return Unauthorized();
+        if (idea == null) return NotFound(new { Message = "Idea not found." });
+        if (roadmap == null) return NotFound(new { Message = "Roadmap not found." });
+
+        if (string.IsNullOrWhiteSpace(request.Message))
+            return BadRequest(new { Message = "Message cannot be empty." });
+
+        // Save User Message
+        var userMsg = new RoadmapChatMessage
+        {
+            RoadmapId = roadmap.Id,
+            Role = "user",
+            Content = request.Message,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.RoadmapChatMessages.Add(userMsg);
+        await _context.SaveChangesAsync();
+
+        // Get AI response
+        var response = await _claudeService.ChatWithClaudeAsync(idea, request.Message, user);
+
+        // Save Assistant Message
+        var assistantMsg = new RoadmapChatMessage
+        {
+            RoadmapId = roadmap.Id,
+            Role = "assistant",
+            Content = response,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.RoadmapChatMessages.Add(assistantMsg);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Reply = response });
     }
 
     [HttpGet("{id}/versions")]

@@ -6,33 +6,68 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    @for (roadmap of roadmaps(); track roadmap.id) {
-      <div class="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-        <!-- Progress bar background -->
-        <div class="absolute bottom-0 left-0 h-1 bg-zinc-100 w-full">
-          <div class="h-1 bg-blue-500 transition-all" [style.width.%]="roadmap.progress"></div>
-        </div>
-
-        <div class="flex justify-between items-start mb-4">
-          <span class="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-semibold rounded-md">Phase: {{ roadmap.currentPhase }}</span>
-          <span class="text-xs text-zinc-400">Updated {{ roadmap.lastUpdated }}</span>
-        </div>
-
-        <h3 class="text-xl font-bold text-zinc-900 mb-6 group-hover:text-blue-600 transition-colors line-clamp-1">{{ roadmap.ideaTitle }}</h3>
-
-        <div class="flex items-center justify-between">
-          <div class="flex flex-col">
-            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Progress</span>
-            <span class="text-sm font-medium text-zinc-800">{{ roadmap.phasesDone }} / {{ roadmap.phasesTotal }} phases complete</span>
-          </div>
-          
-          <a [routerLink]="['/roadmap', roadmap.id]" class="px-5 py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-xl hover:bg-zinc-800 transition-colors flex items-center gap-2">
-            View Tracker
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-          </a>
-        </div>
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-20 bg-white border border-zinc-200 rounded-3xl p-8 shadow-sm">
+      <svg class="animate-spin h-10 w-10 text-blue-600 mb-4" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <p class="text-zinc-600 font-medium">Loading roadmaps...</p>
+    </div>
+  } @else if (error()) {
+    <div class="flex flex-col items-center justify-center py-16 bg-white border border-red-100 rounded-3xl p-8 shadow-sm text-center">
+      <div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
       </div>
-    }
-  </div>
+      <h3 class="text-lg font-bold text-zinc-900 mb-2">Failed to Load Roadmaps</h3>
+      <p class="text-zinc-500 max-w-md text-sm mb-6">{{ error() }}</p>
+      <button (click)="loadRoadmaps()" class="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-semibold shadow-md hover:bg-blue-700 transition-colors">
+        Try Again
+      </button>
+    </div>
+  } @else if (roadmaps().length === 0) {
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center py-16 bg-white border border-zinc-200 rounded-3xl p-8 shadow-sm text-center">
+      <div class="w-16 h-16 bg-zinc-50 text-zinc-400 rounded-full flex items-center justify-center mb-4 shadow-inner">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+      </div>
+      <h3 class="text-xl font-bold text-zinc-950 mb-2">No Execution Roadmaps Yet</h3>
+      <p class="text-zinc-500 max-w-md text-sm mb-8 leading-relaxed">Execution roadmaps are generated directly from your saved business ideas. Browse your generated ideas on the dashboard to build one.</p>
+      <a routerLink="/dashboard" class="px-6 py-3 bg-zinc-950 hover:bg-zinc-800 text-white font-semibold rounded-xl shadow-md transition-all text-sm flex items-center gap-2">
+        Go to Dashboard
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </a>
+    </div>
+  } @else {
+    <!-- Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      @for (roadmap of roadmaps(); track roadmap.ideaId) {
+        <div class="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+          <!-- Progress bar background -->
+          <div class="absolute bottom-0 left-0 h-1 bg-zinc-100 w-full">
+            <div class="h-1 bg-blue-500 transition-all" [style.width.%]="roadmap.progress"></div>
+          </div>
+
+          <div class="flex justify-between items-start mb-4">
+            <span class="px-3 py-1 bg-zinc-100 text-zinc-600 text-xs font-semibold rounded-md">Phase: {{ roadmap.currentPhase }}</span>
+            <span class="text-xs text-zinc-400">Updated {{ formatLastUpdated(roadmap.generatedAt) }}</span>
+          </div>
+
+          <h3 class="text-xl font-bold text-zinc-900 mb-6 group-hover:text-blue-600 transition-colors line-clamp-1">{{ roadmap.ideaTitle }}</h3>
+
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Progress</span>
+              <span class="text-sm font-medium text-zinc-800">{{ roadmap.phasesDone }} / {{ roadmap.phasesTotal }} phases complete</span>
+            </div>
+            
+            <a [routerLink]="['/roadmap', roadmap.ideaId]" class="px-5 py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-xl hover:bg-zinc-800 transition-colors flex items-center gap-2">
+              View Tracker
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </div>

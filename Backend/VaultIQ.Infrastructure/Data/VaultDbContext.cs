@@ -16,6 +16,7 @@ public class VaultDbContext : DbContext
     public DbSet<SavedIdea> SavedIdeas => Set<SavedIdea>();
     public DbSet<Roadmap> Roadmaps => Set<Roadmap>();
     public DbSet<RoadmapPhase> RoadmapPhases => Set<RoadmapPhase>();
+    public DbSet<RoadmapChatMessage> RoadmapChatMessages => Set<RoadmapChatMessage>();
     public DbSet<TrendSignal> TrendSignals => Set<TrendSignal>();
     public DbSet<UserTrendAlert> UserTrendAlerts => Set<UserTrendAlert>();
     public DbSet<ApiUsageLog> ApiUsageLogs => Set<ApiUsageLog>();
@@ -51,5 +52,8 @@ public class VaultDbContext : DbContext
         modelBuilder.Entity<GeneratedIdea>().HasIndex(x => x.OpportunityScore).IsDescending();
 
         modelBuilder.Entity<Roadmap>().HasIndex(x => x.GeneratedAt);
+
+        // Roadmap chat message indexes
+        modelBuilder.Entity<RoadmapChatMessage>().HasIndex(x => x.RoadmapId);
     }
 }

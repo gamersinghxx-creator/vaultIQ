@@ -62,7 +62,27 @@ export class IdeaService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/${id}/save`, {}, { withCredentials: true });
   }
 
-  generateRoadmap(id: string): Observable<any> {
+  getRoadmap(id: string): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}/roadmap`, { withCredentials: true });
+  }
+
+  generateRoadmap(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/roadmap/generate`, {}, { withCredentials: true });
+  }
+
+  updatePhase(ideaId: string, phaseId: number, data: { isCompleted?: boolean, notes?: string, status?: string }): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/${ideaId}/roadmap/phases/${phaseId}`, data, { withCredentials: true });
+  }
+
+  getRoadmapChat(ideaId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/${ideaId}/roadmap/chat`, { withCredentials: true });
+  }
+
+  sendRoadmapChat(ideaId: string, message: string): Observable<{ reply: string }> {
+    return this.http.post<{ reply: string }>(`${this.apiUrl}/${ideaId}/roadmap/chat`, { message }, { withCredentials: true });
+  }
+
+  getUserRoadmaps(): Observable<any[]> {
+    return this.http.get<any[]>(`http://localhost:5119/api/roadmaps`, { withCredentials: true });
   }
 }
