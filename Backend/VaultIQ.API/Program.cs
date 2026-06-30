@@ -148,6 +148,24 @@ builder.Services.AddRateLimiter(options =>
         opt.QueueLimit = 0;
     });
 
+    // Task 5: Rate limit roadmap generations to prevent AI billing abuse
+    options.AddFixedWindowLimiter("RoadmapLimiter", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromMinutes(10);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0;
+    });
+
+    // Task 5: Rate limit roadmap chat messaging
+    options.AddFixedWindowLimiter("ChatLimiter", opt =>
+    {
+        opt.PermitLimit = 30;
+        opt.Window = TimeSpan.FromMinutes(30);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0;
+    });
+
     options.AddPolicy("IdeasLimiter", context =>
     {
         var planClaim = context.User.FindFirst("Plan")?.Value ?? "Free";

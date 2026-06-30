@@ -28,6 +28,11 @@ public class User
     // Hash algorithm identifier for future upgrade path (Task 6 — not yet active)
     public string HashAlgorithm { get; set; } = "bcrypt";
 
+    // Usage quota counters (Task 5)
+    public int RoadmapGenerationsCount { get; set; }
+    public int ChatMessagesCount { get; set; }
+    public DateTime? QuotaResetAt { get; set; }
+
     public UserProfile? Profile { get; set; }
     public ICollection<UserSkill> Skills { get; set; } = new List<UserSkill>();
     public ICollection<UserInterest> Interests { get; set; } = new List<UserInterest>();

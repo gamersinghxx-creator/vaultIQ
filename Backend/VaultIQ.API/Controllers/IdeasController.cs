@@ -316,11 +316,30 @@ public class IdeasController : ControllerBase
     }
 
     [HttpPost("{id}/roadmap/generate")]
+    [EnableRateLimiting("RoadmapLimiter")]
     public async Task<IActionResult> GenerateRoadmap(Guid id)
     {
         var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
         if (user == null) return Unauthorized();
         if (idea == null) return NotFound(new { Message = "Idea not found." });
+
+        // Task 5: Check and Reset Quotas
+        if (user.QuotaResetAt == null || user.QuotaResetAt < DateTime.UtcNow)
+        {
+            user.RoadmapGenerationsCount = 0;
+            user.ChatMessagesCount = 0;
+            user.QuotaResetAt = DateTime.UtcNow.AddDays(30);
+        }
+
+        // Task 5: Enforce Limits
+        if (user.Plan == Plan.Free && user.RoadmapGenerationsCount >= 3)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { Message = "Monthly roadmap generation limit (3) reached on Free plan. Please upgrade to Pro or Agency." });
+        }
+        else if (user.Plan == Plan.Pro && user.RoadmapGenerationsCount >= 50)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { Message = "Monthly roadmap generation limit (50) reached on Pro plan. Please upgrade to Agency." });
+        }
 
         // If roadmap already exists, clear existing phases and chat messages first
         if (roadmap != null)
@@ -336,6 +355,8 @@ public class IdeasController : ControllerBase
         try
         {
             generatedResult = await _claudeService.GenerateRoadmapAsync(idea, user);
+            user.RoadmapGenerationsCount++;
+            await _context.SaveChangesAsync();
         }
         catch (Exception ex)
         {
@@ -455,6 +476,7 @@ public class IdeasController : ControllerBase
     }
 
     [HttpPost("{id}/roadmap/chat")]
+    [EnableRateLimiting("ChatLimiter")]
     public async Task<IActionResult> SendRoadmapChatMessage(Guid id, [FromBody] SendChatRequest request)
     {
         var (user, idea, roadmap) = await ValidateOwnershipAsync(id);
@@ -465,6 +487,24 @@ public class IdeasController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Message))
             return BadRequest(new { Message = "Message cannot be empty." });
 
+        // Task 5: Check and Reset Quotas
+        if (user.QuotaResetAt == null || user.QuotaResetAt < DateTime.UtcNow)
+        {
+            user.RoadmapGenerationsCount = 0;
+            user.ChatMessagesCount = 0;
+            user.QuotaResetAt = DateTime.UtcNow.AddDays(30);
+        }
+
+        // Task 5: Enforce Chat Limits
+        if (user.Plan == Plan.Free && user.ChatMessagesCount >= 10)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { Message = "Monthly roadmap chat message limit (10) reached on Free plan. Please upgrade to Pro or Agency." });
+        }
+        else if (user.Plan == Plan.Pro && user.ChatMessagesCount >= 500)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { Message = "Monthly roadmap chat message limit (500) reached on Pro plan. Please upgrade to Agency." });
+        }
+
         // Save User Message
         var userMsg = new RoadmapChatMessage
         {
@@ -474,6 +514,7 @@ public class IdeasController : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
         _context.RoadmapChatMessages.Add(userMsg);
+        user.ChatMessagesCount++;
         await _context.SaveChangesAsync();
 
         // Get AI response
